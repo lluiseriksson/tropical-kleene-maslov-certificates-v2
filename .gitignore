@@ -1,0 +1,12 @@
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+.pytest_cache/
+paper/tropical_v2.pdf
+paper/*.pdf

@@ -1,0 +1,483 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Exact Tropical Kleene-Star Metric Geometry, Non-Asymptotic Maslov Dequantization Sandwiches, Critical-Edge Thresholds, and Assignment-Cycle Duality},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Rmax}{\mathbb{R}_{\max}}
+\newcommand{\tropadd}{\oplus}
+\newcommand{\tropmul}{\otimes}
+\newcommand{\normH}[1]{\|#1\|_H}
+\newcommand{\Acrit}{A_{\mathrm{crit}}}
+\newcommand{\Sinf}{S_{\infty}}
+
+\title{\textbf{Exact Tropical Kleene-Star Metric Geometry, Non-Asymptotic Maslov Dequantization Sandwiches, Critical-Edge Thresholds, and Assignment-Cycle Duality}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish a unified, self-contained, and machine-verified certificate framework for finite-dimensional max-plus (tropical) spectral theory over any linearly ordered abelian group $(G,+,0,\le)$ (instantiated on $\Z$, $\Q$, and $\R$) and its exact rational Maslov dequantization. Four algebraic pillars are proved in full generality and formally verified in standalone Lean~4.36.0 (20 theorems, 4,009 lines, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero compiler warnings under \texttt{-DwarningAsError=true}; 14/20 constructive without \texttt{Classical.choice} and 6/20 standard classical):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Kleene-Star Metric Geometry \& Hilbert Oscillation:} Starting from universal walk telescoping and critical-edge potential tightness, we prove Collatz--Wielandt eigenvector attainment, finite-$n$ Kleene-star stabilization $\bar{A}\tropmul\bar{A}^*=\bar{A}^+$, the exact critical-SCC zero-distance biconditional for the symmetrized Kleene pseudometric $d_A(i,j)=-((\bar{A}^*)_{ij}+(\bar{A}^*)_{ji})$, the exact Hilbert--Kleene column distance identity $\normH{(\bar{A}^*)_{\cdot,i}-(\bar{A}^*)_{\cdot,j}}=d_A(i,j)$, a sharp peaked attainment witness for the finite-entry Hilbert oscillation ceiling $\normH{A\tropmul x}\le\Delta_A$, and an explicit $2\times 2$ reducible obstruction witness.
+  \item \emph{Non-Asymptotic Maslov Dequantization \& Tight-Subgraph Trace Rigidity:} We prove $\ell_k$--$\ell_1$ superadditivity, Hadamard-power submultiplicativity $(M^{\circ k})^m\le (M^m)^{\circ k}$, Hadamard-power Collatz--Wielandt monotonicity, exact entrywise and trace Maslov sandwiches $E(W)\le (M_E^k)_{ij}\le n^{k-1}E(W)$ and $E(L\mu)\le \mathrm{tr}(M_E^L)\le n^{L+1}E(L\mu)$ for any monotone exponential homomorphism $E$, and resolve a subtle spectral discrepancy: the tight-edge limit matrix $\Sinf$ need \emph{not} equal the critical-subgraph adjacency matrix $\Acrit$ entrywise (certified by the explicit $2\times 2$ counterexample $[[0,0],[-1,0]]$ and occurring in $227/240=94.6\%$ of strongly connected benchmarks), yet $\mathrm{tr}(\Sinf^k)=\mathrm{tr}(\Acrit^k)$ for every $k\ge 1$, forcing identical Newton characteristic polynomials and spectra.
+  \item \emph{Perturbation Envelopes \& Exact Single-Edge Kleene Thresholds:} We prove $1$-Lipschitz walk stability, a division-free directional-perturbation isolation margin under $\varepsilon(2\|\Delta\|_\infty+1)\le\eta$, and the complete biconditional single-edge threshold law $\delta^*_{uv}=-(\bar{A}_{uv}+(\bar{A}^*)_{vu})$ valid uniformly for off-diagonal edges and self-loops $u=v$ ($\delta^*_{uu}=\mu(A)-A_{uu}$), with $\delta^*_{uv}=0 \iff (u,v)\in E^c$.
+  \item \emph{Assignment-Cycle Duality \& Tropical Power-Growth Envelopes:} We prove the universal bijection-potential upper bound $\sum_i A_{i,\sigma(i)}\le n\mu(A)$, its exact biconditional attainment iff $\sigma$ is a critical cycle cover in $G^c(A)$, uniform power-growth envelopes $(A^{\tropmul k})_{ij}\le k\mu+\normH{u}$, and exact periodic critical attainment $(A^{\tropmul mg})_{cc}=mg\mu$.
+\end{enumerate}
+Every analytical result is independently cross-checked by a hardened zero-float exact rational Python verifier (9,439 AST nodes audited, 0 violations) across 240 disaggregated benchmarks (120 sparse $\Rmax^{n\times n}$ and 120 dense $\Q^{n\times n}$, $n=3,\dots,8$, 2,391 single-edge thresholds, 160 exact zero-residual directional derivatives, 160 full-permutation assignment checks, 96 base-$2$ Maslov sandwiches), two explicit $6\times 6$ integer showcase matrices printed verbatim, and a 6-suite adversarial red-team test harness (canonical report SHA-256 \texttt{49142f04\ldots 458143}).
+\end{abstract}
+
+\section{Introduction and Summary of Revision v2}
+
+Max-plus (tropical) linear algebra provides a canonical combinatorial-geometric mirror of nonnegative Perron--Frobenius matrix theory, linking Karp's maximum cycle mean~\cite{Karp1978}, Kleene-star fixed points~\cite{Baccelli1992,Heidergott2006,Butkovic2010}, Collatz--Wielandt duality~\cite{Akian2005,Gaubert2004}, Friedland's Hadamard-power spectral limit~\cite{Friedland1986}, and Maslov dequantization~\cite{LitvinovMaslov1998}. While many classical ingredients of this theory are scattered across monographs with differing conventions (reducible vs.\ irreducible matrices, finite-entry $\R^{n\times n}$ vs.\ extended-real $\Rmax^{n\times n}$, asymptotic vs.\ non-asymptotic bounds), turning them into an \emph{end-to-end exact certificate architecture} exposes several subtle logical dependencies and edge cases that must be handled with surgical precision.
+
+\paragraph{Substantial Revision v2.}
+This version~v2 of \texttt{ARR-2026-33RNAF4XQY9CXVXA} is a comprehensive mathematical, formal, and computational upgrade addressing every structural gap identified in v1:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Elimination of forward dependencies:} In v1, the proof that every cycle in the critical subgraph $G^c(A)$ is critical was invoked inside Theorems~2.1(b) and~4.1(b) before being justified. Here, Theorem~\ref{thm:telescoping} (\texttt{thm02}) proves universal walk telescoping, edge tightness, and critical-subgraph cycle closure \emph{first}, over any linearly ordered abelian group $G$.
+  \item \textbf{Completion of Kleene-star stabilization, eigenvector attainment, and Hilbert column identity:} Theorems~\ref{thm:cw}--\ref{thm:hilbert} (\texttt{thm03}--\texttt{thm06}) and Theorem~\ref{thm:hilbert-kleene} (\texttt{thm19}) supply the omitted cycle-removal proof of $\bar{A}\tropmul\bar{A}^*=\bar{A}^+$, explicit eigenvector attainment of the Collatz--Wielandt min-max equality, the full zero-distance converse for $d_A(i,j)=0$, the exact Hilbert--Kleene column distance identity $\normH{(\bar{A}^*)_{\cdot,i}-(\bar{A}^*)_{\cdot,j}}=d_A(i,j)$, a constructive peaked sharpness witness attaining the finite-entry oscillation ceiling $\normH{A\tropmul x^*}=\Delta_A$, and an explicit $2\times 2$ reducible matrix proving strong connectivity is necessary for finiteness of $\bar{A}^*$.
+  \item \textbf{Rigorous correction of $\Sinf$ vs.\ $\Acrit$:} In v1, Theorem~3.1(c) asserted that the diagonal-similarity $\beta\to\infty$ limit matrix $\Sinf$ coincides with the critical-subgraph adjacency matrix $\Acrit$. In fact, off-cycle tight edges (linking critical SCCs or leaving non-critical vertices toward a critical SCC) have entry $1$ in $\Sinf$ and $0$ in $\Acrit$. Theorems~\ref{thm:tight-trace} and~\ref{thm:newton} (\texttt{thm09}, \texttt{thm10}) prove that $\mathrm{tr}(\Sinf^k)=\mathrm{tr}(\Acrit^k)$ for all $k\ge 1$, hence $\Sinf$ and $\Acrit$ share the \emph{exact same characteristic polynomial and spectrum} via Newton's identities, while exhibiting the explicit $2\times 2$ counterexample $[[0,0],[-1,0]]$ where $\Sinf\neq\Acrit$. Remarkably, our exact audit shows that $\Sinf\neq\Acrit$ occurs in $227/240$ ($94.6\%$) of strongly connected benchmark matrices!
+  \item \textbf{Self-loop thresholds and division-free directional isolation:} Theorems~\ref{thm:perturb}--\ref{thm:zero-thresh} (\texttt{thm12}--\texttt{thm15}) define $\|\Delta\|_\infty$ explicitly, prove a division-free positive isolation gap $L_c L_{\mathrm{nc}}\varepsilon>0$ whenever $\varepsilon(2\|\Delta\|_\infty+1)\le\eta$, and prove the biconditional single-edge threshold formula $\delta^*_{uv}=-(\bar{A}_{uv}+(\bar{A}^*)_{vu})$ uniformly for off-diagonal edges \emph{and} self-loops $u=v$ ($\delta^*_{uu}=-\bar{A}_{uu}=\mu(A)-A_{uu}$).
+  \item \textbf{Full standalone Lean~4.36.0 formalization and exact zero-float audit:} All 20 theorems are machine-checked in \texttt{lean/TropicalKleeneV2.lean} (4,009 lines, zero Mathlib, zero \texttt{sorry}, zero warnings). All float64 checks from v1 (which had negative roundoff slacks $-1.07\times 10^{-14}$ and directional residual $1.27\times 10^{-10}$) are replaced by an AST-audited pure-integer/exact-rational verifier (\texttt{scripts/verify\_tropical\_v2.py}, 9,439 AST nodes, 0 violations) over 120 sparse $\Rmax^{n\times n}$ and 120 dense $\Q^{n\times n}$ disaggregated benchmarks plus two verbatim $6\times 6$ integer showcase matrices, achieving \emph{exact zero} residuals throughout.
+\end{enumerate}
+
+\paragraph{Notation and Scope Distinction.}
+Throughout, $(G,+,0,\le)$ denotes an arbitrary linearly ordered abelian group (instantiated concretely on $\Z$, $\Q$, and $\R$), and $G_{\max}:=G\cup\{-\infty\}$ denotes its tropical max-plus semiring with $x\tropadd y=\max(x,y)$, $x\tropmul y=x+y$, additive identity $-\infty$, and multiplicative identity $0$. For $n\ge 1$, we distinguish carefully between \emph{extended matrices} $A\in G_{\max}^{n\times n}$ (allowing $-\infty$ entries, i.e., arbitrary directed graphs $\mathcal{G}(A)=(V,E)$ with $E=\{(i,j):A_{ij}>-\infty\}$) and \emph{finite-entry matrices} $A\in G^{n\times n}$ (complete directed graphs, where finite-entry oscillation ceilings such as Theorem~\ref{thm:hilbert} apply). A matrix $A\in G_{\max}^{n\times n}$ is \emph{irreducible} if $\mathcal{G}(A)$ is strongly connected. For $v\in G^n$, the Hilbert projective seminorm is $\normH{v}:=\max_i v_i - \min_i v_i$. All public artifacts and CI runs reside at \url{https://github.com/lluiseriksson/tropical-kleene-maslov-certificates-v2}.
+
+% ============================================================================
+\section{Pillar 1: Walk Telescoping, Kleene-Star Metric Geometry, and Hilbert Oscillation}
+% ============================================================================
+
+Let $A\in G_{\max}^{n\times n}$ ($n\ge 1$). For $k\in\N$, define $A^{\tropmul 0}=I_{\max}$ ($0$ on the diagonal, $-\infty$ off-diagonal) and $A^{\tropmul(k+1)}=A\tropmul A^{\tropmul k}$. The \emph{Kleene star} and \emph{Kleene plus} are the finite truncations
+\[
+  A^* := \bigoplus_{k=0}^{n-1} A^{\tropmul k}, \qquad A^+ := \bigoplus_{k=1}^{n} A^{\tropmul k}.
+\]
+A directed walk $W=(v_0,v_1,\dots,v_L)$ of length $L\ge 0$ has weight $w_A(W):=\sum_{r=0}^{L-1} A_{v_r,v_{r+1}}\in G_{\max}$ (with $w_A(W)=0$ for $L=0$). For a shifted matrix $\bar{A}\in G_{\max}^{n\times n}$ with no positive closed walks, an edge $(a,b)$ is \emph{critical} in $\bar{A}$ (written $(a,b)\in E^c(\bar{A})$) if it lies on at least one closed walk of weight $0$ in $\bar{A}$; the \emph{critical subgraph} is $G^c(A)=(V^c,E^c)$.
+
+\begin{theorem}[Idempotent Semiring \& Matrix Power Law --- \texttt{thm01}]\label{thm:semiring}
+\leavevmode
+Over any linearly ordered abelian group $G$, $(G_{\max},\tropadd,\tropmul,-\infty,0)$ is an idempotent commutative semiring whose operations preserve the order $\le$. For all $n\ge 1$, $A,B,C\in G_{\max}^{n\times n}$, and $a,b\in\N$, $(A\tropmul B)\tropmul C = A\tropmul(B\tropmul C)$ and $A^{\tropmul(a+b)} = A^{\tropmul a}\tropmul A^{\tropmul b}$.
+\end{theorem}
+
+The next theorem resolves the forward-dependency gap in v1 up front and serves as the algebraic backbone of all four pillars (cf.~\cite{Baccelli1992,Butkovic2010}).
+
+\begin{theorem}[Universal Walk Telescoping \& Critical-Subgraph Cycle Closure --- \texttt{thm02}]\label{thm:telescoping}
+\leavevmode
+Let $A\in G_{\max}^{n\times n}$, $u\in G^n$, and $\mu\in G$ satisfy the potential ceiling $A_{ab}+u_b-u_a\le\mu$ for every finite edge $(a,b)\in E$. Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Every finite walk $W$ of length $L$ from $i$ to $j$ satisfies $w_A(W)+u_j-u_i \le L\mu$.
+  \item Every finite closed walk $W$ of length $L$ satisfies $w_A(W)\le L\mu$.
+  \item If a closed walk $W$ achieves $w_A(W)=L\mu$, then every edge $(a,b)\in W$ is \emph{tight}: $A_{ab}+u_b-u_a=\mu$.
+  \item Conversely, every closed walk $W$ whose edges are all tight satisfies $w_A(W)=L\mu$. In particular, every closed walk formed from edges of $G^c(A)$ is critical.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any finite walk $W=(v_0,\dots,v_L)$, summing the reduced-weight inequality $A_{v_r,v_{r+1}}+u_{v_{r+1}}-u_{v_r}\le\mu$ telescopes to $w_A(W)+u_{v_L}-u_{v_0}\le L\mu$, giving~(1) and, when $v_L=v_0$,~(2). Equality in a sum of terms each bounded by $\mu$ forces termwise equality $A_{v_r,v_{r+1}}+u_{v_{r+1}}-u_{v_r}=\mu$, giving~(3). Conversely, summing termwise equalities along any closed walk telescopes to $w_A(W)=L\mu$, proving~(4). Since every critical edge belongs to a closed walk of weight $L\mu$, it is tight by~(3), so any closed walk in $G^c(A)$ consists solely of tight edges and therefore achieves weight $L\mu$ by~(4).
+\end{proof}
+
+\begin{theorem}[Collatz--Wielandt Duality \& Eigenvector Attainment --- \texttt{thm03}]\label{thm:cw}
+\leavevmode
+Let $A\in G_{\max}^{n\times n}$ ($n\ge 1$) (cf.~\cite{Karp1978,Akian2005,Gaubert2004}).
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Upper bound:} If $v\in G^n$ and $M\in G$ satisfy $A_{ab}+v_b-v_a\le M$ for all $(a,b)\in E$, then every closed walk of length $L$ has weight $\le LM$.
+  \item \emph{Lower bound (finite pigeonhole):} If $v\in G^n$, $m\in G$, and $\mathrm{nxt}:[n]\to[n]$ satisfy $A_{i,\mathrm{nxt}(i)}+v_{\mathrm{nxt}(i)}-v_i\ge m$ for all $i$, then iterating $\mathrm{nxt}$ yields a closed walk $C$ of length $1\le L\le n$ with $w_A(C)\ge Lm$.
+  \item \emph{Exact eigenvector attainment:} If $u\in G^n$ and $\mu\in G$ satisfy $A\tropmul u = \mu + u$, then $A_{ij}+u_j-u_i\le\mu$ for all $(i,j)\in E$ and for every $i$ there exists $j$ with $A_{ij}+u_j-u_i=\mu$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Kleene-Star Stabilization, Idempotence \& Critical Eigenvector --- \texttt{thm04}]\label{thm:kleene}
+\leavevmode
+Let $\bar{A}\in G_{\max}^{n\times n}$ ($n\ge 1$) have no positive closed walks ($w_{\bar{A}}(C)\le 0$ for every closed walk $C$) (cf.~\cite{Baccelli1992,Butkovic2010}). Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Cycle-removal stabilization:} Every walk can be shortened to length $<n$ without decreasing its weight; hence $\bar{A}^{\tropmul k}\le\bar{A}^*$ for every $k\in\N$.
+  \item \emph{Diagonal normalization \& submultiplicativity:} $(\bar{A}^*)_{ii}=0$ and $(\bar{A}^*)_{ij}\tropmul(\bar{A}^*)_{jk}\le (\bar{A}^*)_{ik}$ for all $i,j,k$.
+  \item \emph{Idempotence \& Kleene-plus identity:} $\bar{A}^*\tropmul\bar{A}^*=\bar{A}^*$ and $\bar{A}\tropmul\bar{A}^*=\bar{A}^+$.
+  \item \emph{Critical eigenvector theorem:} If $(\bar{A}^+)_{cc}=0$ and column $c$ of $\bar{A}^*$ is finite ($u_i=(\bar{A}^*)_{ic}\in G$ for all $i$), then $\bar{A}\tropmul u = u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If a walk $W$ has length $L\ge n$, the pigeonhole principle finds a repeated vertex splitting $W=p\cdot C\cdot q$ with $C$ closed; removing $C$ decreases length while $w_{\bar{A}}(C)\le 0$ ensures $w_{\bar{A}}(W)\le w_{\bar{A}}(p\cdot q)$. Strong induction on $L$ yields a walk of length $<n$, proving~(1). Items~(2)--(3) follow immediately from~(1) and semiring distributivity. For~(4), $(\bar{A}\tropmul u)_i = (\bar{A}\tropmul\bar{A}^*)_{ic}=(\bar{A}^+)_{ic}\le (\bar{A}^*)_{ic}=u_i$ by~(1) and~(3), while the reverse inequality holds termwise for $k=1,\dots,n-1$ and for $k=0$ at $i=c$ because $(\bar{A}^+)_{cc}=0=(\bar{A}^{\tropmul 0})_{cc}$.
+\end{proof}
+
+\begin{theorem}[Symmetrized Kleene Quotient Pseudometric \& Critical-SCC Law --- \texttt{thm05}]\label{thm:metric}
+\leavevmode
+Let $\bar{A}\in G_{\max}^{n\times n}$ ($n\ge 1$) have no positive closed walks, finite Kleene star $K_{ij}:=(\bar{A}^*)_{ij}\in G$ (guaranteed whenever $\bar{A}$ is irreducible), and finite potential $u\in G^n$ with $\bar{A}_{ab}+u_b-u_a\le 0$. Define $d_A(i,j):=-(K_{ij}+K_{ji})$. Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item $d_A$ is a symmetric nonnegative pseudometric on $[n]$: $d_A(i,i)=0$, $d_A(i,j)=d_A(j,i)\ge 0$, and $d_A(i,k)\le d_A(i,j)+d_A(j,k)$.
+  \item \emph{Exact zero-distance biconditional:} For all $i\neq j$, $d_A(i,j)=0$ if and only if $i$ and $j$ lie in the same strongly connected component of $G^c(A)$ (there exist non-empty walks $P:i\to j$ and $Q:j\to i$ using only edges of $E^c(\bar{A})$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Nonnegativity follows from $K_{ij}+K_{ji}\le K_{ii}=0$, and the triangle inequality follows by negating $(K_{ij}+K_{jk})+(K_{kj}+K_{ji})\le K_{ik}+K_{ki}$. For~(2), if $d_A(i,j)=0$, concatenating optimal walks $P:i\to j$ (weight $K_{ij}$) and $Q:j\to i$ (weight $K_{ji}$) gives a closed walk of weight $K_{ij}+K_{ji}=0$, so every edge of $P$ and $Q$ belongs to $E^c(\bar{A})$. Conversely, if $P:i\to j$ and $Q:j\to i$ lie in $E^c(\bar{A})$, then by Theorem~\ref{thm:telescoping}(3)--(4) every edge is tight w.r.t.\ $u$, hence $w_{\bar{A}}(P\cdot Q)=0$. Writing $w_{\bar{A}}(P)=w_P\le K_{ij}$ and $w_{\bar{A}}(Q)=w_Q\le K_{ji}$ gives $0=w_P+w_Q\le K_{ij}+K_{ji}\le 0$, so $d_A(i,j)=0$.
+\end{proof}
+
+\begin{theorem}[Finite-Entry Hilbert Oscillation Ceiling, Non-Expansiveness \& Sharpness --- \texttt{thm06}]\label{thm:hilbert}
+\leavevmode
+Let $A\in G^{n\times n}$ ($n\ge 1$) be a \emph{finite-entry} matrix with $\Delta_A := \max_{i,j,k}(A_{ik}-A_{jk})$. Then (cf.~\cite{Gaubert2004,Heidergott2006}):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Oscillation ceiling:} For every $x\in G^n$, $\normH{A\tropmul x}\le\Delta_A$.
+  \item \emph{Hilbert non-expansiveness:} For all $x,y\in G^n$, $\normH{A\tropmul x - A\tropmul y}\le\normH{x-y}$.
+  \item \emph{Sharp attainment witness:} If $(i_0,j_0,k_0)$ attains $A_{i_0,k_0}-A_{j_0,k_0}=\Delta_A$ and $M\ge\max_{a,b}(A_{ab}-A_{a,k_0})$, then the peaked vector $x^*$ defined by $x^*_{k_0}=M$ and $x^*_k=0$ ($k\neq k_0$) satisfies $(A\tropmul x^*)_a = A_{a,k_0}+M$ for all $a$, hence achieves exact equality $\normH{A\tropmul x^*}=\Delta_A$.
+\end{enumerate}
+\end{theorem}
+
+% ============================================================================
+\section{Pillar 2: Non-Asymptotic Maslov Sandwiches, Hadamard Powers, and Tight-Subgraph Trace Rigidity}
+% ============================================================================
+
+We work over the ordered field $\Q$ (formalized as the constructive-order quotient \texttt{QField} in Lean~4) and note that every algebraic inequality below extends identically to $\R$. For a nonnegative matrix $M\in\Q_{\ge 0}^{n\times n}$ and $k\ge 1$, let $M^{\circ k}$ denote the $k$-th Hadamard (entrywise) power $(M^{\circ k})_{ij}:=M_{ij}^k$.
+
+\begin{theorem}[$\ell_k$--$\ell_1$ Superadditivity \& Hadamard-Power Collatz--Wielandt Bracket --- \texttt{thm07}]\label{thm:hadamard}
+\leavevmode
+For any $n\ge 1$, $M\in\Q_{\ge 0}^{n\times n}$, and integer $k\ge 1$ (cf.~\cite{Friedland1986}):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item For every nonnegative list $(a_1,\dots,a_r)\in\Q_{\ge 0}^r$, $\sum_{i=1}^r a_i^k \le \bigl(\sum_{i=1}^r a_i\bigr)^k$.
+  \item \emph{Entrywise Hadamard submultiplicativity:} For every $m\in\N$ and all $i,j$, $((M^{\circ k})^m)_{ij}\le ((M^m)_{ij})^k$.
+  \item \emph{Hadamard Collatz--Wielandt monotonicity:} If $v\in\Q_{\ge 0}^n$ and $\lambda\ge 0$ satisfy $Mv\le\lambda v$ entrywise, then $M^{\circ k}(v^{\circ k})\le \lambda^k v^{\circ k}$ entrywise; in particular $\rho(M^{\circ k})^{1/k}\le \rho(M)$ over $\R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Diagonal Similarity, Row-Sum Ceiling \& Cycle Lower Bound --- \texttt{thm08}]\label{thm:diagsim}
+\leavevmode
+Let $M\in\Q_{\ge 0}^{n\times n}$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item If $d,d^{-1}\in\Q^n$ satisfy $d_i d^{-1}_i=1$ and $M'_{ij}=d_i M_{ij}d^{-1}_j$, then $(M'^m)_{ij}=d_i (M^m)_{ij}d^{-1}_j$ and $\mathrm{tr}(M'^m)=\mathrm{tr}(M^m)$ for all $m\in\N$.
+  \item If every row sum of $M$ is bounded by $R\ge 0$, then for every $m\in\N$, every row sum and every entry of $M^m$ is $\le R^m$, and $\mathrm{tr}(M^m)\le n R^m$.
+  \item For every walk $W$ of length $L$ from $i$ to $j$, the edge-weight product $\prod_{e\in W} M_e \le (M^L)_{ij}$; for every closed walk $C$ at $c$, $\prod_{e\in C} M_e \le (M^L)_{cc} \le \mathrm{tr}(M^L)$.
+\end{enumerate}
+\end{theorem}
+
+Next we resolve the subtle discrepancy between the tight-edge limit matrix $\Sinf$ and the critical-subgraph adjacency matrix $\Acrit$ that appeared in v1's Theorem~3.1(c). Given $\bar{A}=A-\mu\in G_{\max}^{n\times n}$ and a potential $u\in G^n$ satisfying $\bar{A}_{ab}+u_b-u_a\le 0$, define the $\{0,1\}$-matrices
+\[
+  (\Sinf)_{ij} := \mathbf{1}\bigl[\bar{A}_{ij}\in G \text{ and } \bar{A}_{ij}+u_j-u_i=0\bigr], \qquad
+  (\Acrit)_{ij} := \mathbf{1}\bigl[(i,j)\in E^c(\bar{A})\bigr].
+\]
+When $A\in\R_{\max}^{n\times n}$, the diagonally rescaled Maslov matrix $D_\beta^{-1} M_\beta(\bar{A}) D_\beta$ with $(D_\beta)_{ii}=e^{\beta u_i}$ has $(i,j)$-entry $\exp(\beta(\bar{A}_{ij}+u_j-u_i))$, which converges entrywise as $\beta\to\infty$ to $\Sinf$---not necessarily to $\Acrit$!
+
+\begin{theorem}[Tight-Subgraph vs.\ Critical-Subgraph Trace Identity \& Off-Cycle Counterexample --- \texttt{thm09}]\label{thm:tight-trace}
+\leavevmode
+Under the hypotheses above:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item For every vertex $c$ and every closed walk $W$ at $c$, $\prod_{e\in W} (\Sinf)_e = \prod_{e\in W} (\Acrit)_e \in \{0,1\}$.
+  \item For every $k\in\N$ and every vertex $c$, $(\Sinf^k)_{cc}=(\Acrit^k)_{cc}$ and therefore
+  \[
+    \mathrm{tr}(\Sinf^k) = \mathrm{tr}(\Acrit^k) \qquad (\forall k\in\N).
+  \]
+  \item \emph{Explicit $2\times 2$ counterexample ($\Sinf\neq\Acrit$):} For $A=\begin{psmallmatrix}0 & 0\\ -1 & 0\end{psmallmatrix}$ with $\mu=0$ and $u=(0,0)^\top$, edge $(0,1)$ is tight ($(\Sinf)_{01}=1$) yet not critical ($(\Acrit)_{01}=0$), because every closed walk through $(0,1)$ must return via $(1,0)$ of weight $-1$. Thus $\Sinf=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}\neq\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix}=\Acrit$, while $\mathrm{tr}(\Sinf^k)=\mathrm{tr}(\Acrit^k)=2$ for all $k\ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:telescoping}(3)--(4), every critical edge is tight (so $\Acrit\le\Sinf$ entrywise) and every closed walk composed exclusively of tight edges has weight $0$ in $\bar{A}$, forcing all its edges to be critical. Thus a closed walk has product $1$ in $\Sinf$ iff it has product $1$ in $\Acrit$, giving~(1). Expressing $(M^k)_{cc}$ as the sum of $\prod_{e\in W} M_e$ over all length-$k$ closed walks at $c$ gives~(2). Item~(3) is verified directly by tracking walks from vertex $1$ to vertex $0$ (weight $\le -1$).
+\end{proof}
+
+\begin{theorem}[Newton Identities \& Equal-Traces Spectral Rigidity --- \texttt{thm10}]\label{thm:newton}
+\leavevmode
+Let $e_0(p):=1$ and $(k+1)e_{k+1}(p):=\sum_{j=0}^{k}(-1)^j e_{k-j}(p)p_{j+1}$ define Newton's elementary symmetric coefficients over $\Q$ from a trace sequence $(p_r)_{r\ge 1}$. If $p^{(1)}_r=p^{(2)}_r$ for all $1\le r\le n$, then $e_m(p^{(1)})=e_m(p^{(2)})$ for all $0\le m\le n$ and the characteristic polynomials agree at every $x\in\Q$. Combining with Theorem~\ref{thm:tight-trace}(2), $\Sinf$ and $\Acrit$ have the \emph{exact same characteristic polynomial}, identical nonzero eigenvalues, and identical spectral radius $\rho(\Sinf)=\rho(\Acrit)$.
+\end{theorem}
+
+\begin{theorem}[Exact Non-Asymptotic Maslov Dequantization Sandwich --- \texttt{thm11}]\label{thm:maslov}
+\leavevmode
+Let $E:G\to\Q_{\ge 0}$ be any monotone exponential homomorphism ($E(0)=1$, $E(a+b)=E(a)E(b)$, $a\le b\Rightarrow E(a)\le E(b)$, such as $E(a)=B^{\beta a}$ for base $B>1$) and define $(M_E)_{ij}:=E(A_{ij})$ (or $0$ if $A_{ij}=-\infty$) (cf.~\cite{LitvinovMaslov1998,Friedland1986}). Then for every $A\in G_{\max}^{n\times n}$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Entrywise sandwich:} For every $k\ge 1$ and $(i,j)$ with $(A^{\tropmul k})_{ij}=W\in G$,
+  \[
+    E(W) \le (M_E^k)_{ij} \le n^{k-1} E(W).
+  \]
+  \item \emph{Potential-rescaled trace \& cycle sandwich:} If $A_{ab}+u_b-u_a\le\mu$ for all $(a,b)\in E$, then for all $k\in\N$ and $i\in[n]$, $(M_E^k)_{ii}\le n^k E(k\mu)$ and $\mathrm{tr}(M_E^k)\le n^{k+1}E(k\mu)$; moreover, for every critical closed walk $C$ of length $L$ at $c$ ($w_A(C)=L\mu$),
+  \[
+    E(L\mu) \le (M_E^L)_{cc} \le \mathrm{tr}(M_E^L) \le n^{L+1} E(L\mu).
+  \]
+\end{enumerate}
+In particular, over $\R$ with $E(a)=e^{\beta a}$ ($\beta>0$), taking $\frac{1}{k\beta}\ln$ and letting $k\to\infty$ along multiples of $L$ recovers the sharp non-asymptotic Perron--Frobenius bracket
+\[
+  \mu(A) \le \frac{1}{\beta}\ln\rho(M_\beta) \le \mu(A) + \frac{\ln n}{\beta},
+\]
+while diagonal similarity $D_\beta^{-1}M_\beta(\bar{A})D_\beta\to\Sinf$ together with Theorem~\ref{thm:newton} yields
+\[
+  \lim_{\beta\to\infty}\bigl(\ln\rho(M_\beta)-\beta\mu(A)\bigr) = \ln\rho(\Sinf) = \ln\rho(\Acrit).
+\]
+\end{theorem}
+
+% ============================================================================
+\section{Pillar 3: Perturbation Envelopes, Directional Isolation, and Single-Edge Kleene Thresholds}
+% ============================================================================
+
+For matrices $A,\Delta\in G_{\max}^{n\times n}$ sharing the same finite edge support $E$, define the sup-norm $\|\Delta\|_\infty := \max_{(i,j)\in E}|\Delta_{ij}|$ (when $E\neq\emptyset$).
+
+\begin{theorem}[$1$-Lipschitz Stability \& Non-Critical Circulation Margin --- \texttt{thm12}]\label{thm:perturb}
+\leavevmode
+Let $A,B\in G_{\max}^{n\times n}$ share support $E$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item If $|B_{ab}-A_{ab}|\le\eta$ ($\eta\ge 0$) on $E$, then every walk $W$ of length $L$ satisfies $|w_B(W)-w_A(W)|\le L\eta$, hence $|\mu(B)-\mu(A)|\le\eta$.
+  \item If $A_{ab}+u_b-u_a\le\mu$ on $E$ and a closed walk $W$ of length $L$ contains an edge $e_0$ with reduced-weight slack $A_{e_0}+u_{e_0^{(2)}}-u_{e_0^{(1)}}\le\mu-\gamma$ ($\gamma\ge 0$), then $w_A(W)\le L\mu-\gamma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Division-Free Directional Perturbation Isolation Threshold --- \texttt{thm13}]\label{thm:dir-deriv}
+\leavevmode
+Let $A,\Delta\in\Q_{\max}^{n\times n}$ share support $E$, with $\|\Delta\|_\infty\le D$ ($D\ge 0$). Suppose every critical closed walk $C$ of length $L_c\ge 1$ has $w_A(C)=L_c\mu$, and every non-critical simple cycle $C'$ of length $L_{\mathrm{nc}}\ge 1$ satisfies $w_A(C')\le L_{\mathrm{nc}}(\mu-\eta)$ with $\eta>0$. Then for every $\varepsilon\in\Q$ satisfying $0<\varepsilon$ and $\varepsilon(2D+1)\le\eta$:
+\[
+  L_c\, w_{A+\varepsilon\Delta}(C') + (L_c L_{\mathrm{nc}})\,\varepsilon \le L_{\mathrm{nc}}\, w_{A+\varepsilon\Delta}(C).
+\]
+Hence every non-critical simple cycle has strictly smaller perturbed mean than every critical cycle, and the exact right directional derivative satisfies
+\[
+  \mu'_+(A;\Delta) = \frac{\mu(A+\varepsilon\Delta)-\mu(A)}{\varepsilon} = \max_{C\subseteq G^c(A)} \frac{w_\Delta(C)}{|C|}
+  \qquad \Bigl(0 < \varepsilon \le \frac{\eta}{2\|\Delta\|_\infty + 1}\Bigr).
+\]
+\end{theorem}
+
+For any ordered pair $(u,v)\in[n]^2$---explicitly including self-loops $u=v$---and weight $w_{\mathrm{new}}\in G$, let $\bar{A}[(u,v)\leftarrow w_{\mathrm{new}}]$ denote $\bar{A}$ with entry $(u,v)$ replaced by $w_{\mathrm{new}}$.
+
+\begin{theorem}[Exact Single-Edge Kleene Threshold \& Self-Loop Law --- \texttt{thm14}]\label{thm:single-edge}
+\leavevmode
+Let $\bar{A}\in G_{\max}^{n\times n}$ ($n\ge 1$) have no positive closed walks and finite Kleene star $K_{ij}=(\bar{A}^*)_{ij}\in G$. For any $(u,v)\in[n]^2$ (including $u=v$), set $w^*_{uv}:=-K_{vu}$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Sub-threshold plateau invariance:} Whenever $w_{\mathrm{new}}\le w^*_{uv}$, the updated matrix $\bar{A}[(u,v)\leftarrow w_{\mathrm{new}}]$ still has no positive closed walks; hence $\mu(A+\delta e_u e_v^\top)=\mu(A)$ for all $\delta\le\delta^*_{uv}:=-(\bar{A}_{uv}+K_{vu})$.
+  \item \emph{Exact threshold criticality:} At $w_{\mathrm{new}}=w^*_{uv}$, there exists a closed walk through $(u,v)$ of length $1\le L\le n$ with exact weight $0$.
+  \item \emph{Super-threshold strict jump:} Whenever $w_{\mathrm{new}}\ge w^*_{uv}$, there exists a closed walk through $(u,v)$ of length $1\le L\le n$ with weight $\ge w_{\mathrm{new}}-w^*_{uv}$ (strictly positive whenever $w_{\mathrm{new}}>w^*_{uv}$), so $\mu(A+\delta e_u e_v^\top)\ge\mu(A)+(\delta-\delta^*_{uv})/n > \mu(A)$ for every $\delta>\delta^*_{uv}$.
+  \item \emph{Self-loop specialization ($u=v$):} Since $K_{uu}=0$, $w^*_{uu}=0$ identically, giving $\delta^*_{uu}=-\bar{A}_{uu}=\mu(A)-A_{uu}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), induct on the multiplicity $m\ge 0$ of edge $(u,v)$ in any open walk $W:a\to b$ to prove that $w(W)\le K_{ab}$ when $m=0$ and $w(W)\le K_{au}+w_{\mathrm{new}}+K_{vb}$ when $m\ge 1$ (splitting at the first occurrence of $(u,v)$ and using $K_{vu}+w_{\mathrm{new}}\le 0$ to absorb repeated passes). For any closed walk ($b=a$) with $m\ge 1$, submultiplicativity $K_{va}+K_{au}\le K_{vu}$ yields $w(W)\le w_{\mathrm{new}}+K_{vu}\le 0$. For~(2)--(3), since $\bar{A}_{uv}\le K_{uv}\le -K_{vu}=w^*_{uv}\le w_{\mathrm{new}}$, we have $\bar{A}\le\bar{A}[(u,v)\leftarrow w_{\mathrm{new}}]$ entrywise; appending an optimal Kleene-star walk $q:v\to u$ of length $<n$ (weight $K_{vu}$ in $\bar{A}$) to edge $(u,v)$ produces a closed walk of length $\le n$ and weight $\ge w_{\mathrm{new}}+K_{vu}=w_{\mathrm{new}}-w^*_{uv}$. At $w_{\mathrm{new}}=w^*_{uv}$, combining with~(1) forces exact weight $0$. Item~(4) follows immediately from $K_{uu}=0$.
+\end{proof}
+
+\begin{theorem}[Zero-Threshold Critical-Edge Characterization --- \texttt{thm15}]\label{thm:zero-thresh}
+\leavevmode
+Under the hypotheses of Theorem~\ref{thm:single-edge}, every finite edge $\bar{A}_{ab}=w\in G$ obeys $\delta^*_{ab}:=-(w+K_{ba})\ge 0$, and $\delta^*_{ab}=0 \iff (a,b)\in E^c(\bar{A})$.
+\end{theorem}
+
+% ============================================================================
+\section{Pillar 4: Assignment-Cycle Duality, Power-Growth Envelopes, and Hilbert--Kleene Column Identity}
+% ============================================================================
+
+\begin{theorem}[Universal Assignment-Cycle Upper Bound --- \texttt{thm16}]\label{thm:assign-ub}
+\leavevmode
+Let $A\in G_{\max}^{n\times n}$ ($n\ge 1$) admit potential $u\in G^n$ and ceiling $\mu\in G$ ($A_{ab}+u_b-u_a\le\mu$). Then every permutation $\sigma\in S_n$ with finite edge weights $A_{i,\sigma(i)}\in G$ satisfies $\sum_{i=1}^n A_{i,\sigma(i)} \le n\mu$ (cf.~\cite{Butkovic2010}).
+\end{theorem}
+
+\begin{theorem}[Exact Assignment-Cycle Equality Biconditional --- \texttt{thm17}]\label{thm:assign-iff}
+\leavevmode
+Under the hypotheses of Theorem~\ref{thm:assign-ub}, letting $\bar{A}:=A-\mu$,
+\[
+  \sum_{i=1}^n A_{i,\sigma(i)} = n\mu \iff \forall i\in[n],\; (i,\sigma(i))\in E^c(\bar{A})
+\]
+(i.e., the cycle decomposition of $\sigma$ is a vertex-disjoint \emph{critical cycle cover} of $[n]$ in $G^c(A)$).
+\end{theorem}
+
+\begin{proof}
+Since $\sum_i u_{\sigma(i)}=\sum_i u_i$, $\sum_i A_{i,\sigma(i)}=\sum_i (A_{i,\sigma(i)}+u_{\sigma(i)}-u_i)\le n\mu$ with equality iff every edge $(i,\sigma(i))$ is tight. If equality holds, each vertex $i$ lies in a finite orbit cycle of $\sigma$ whose edges are all tight, so by Theorem~\ref{thm:telescoping}(4) every $(i,\sigma(i))\in E^c(\bar{A})$. Conversely, if every $(i,\sigma(i))\in E^c(\bar{A})$, Theorem~\ref{thm:telescoping}(3) forces every $(i,\sigma(i))$ to be tight, so the telescoped sum equals $n\mu$.
+\end{proof}
+
+\begin{theorem}[Uniform Power-Growth Envelopes \& Periodic Critical Attainment --- \texttt{thm18}]\label{thm:power}
+\leavevmode
+Let $A\in G_{\max}^{n\times n}$ admit potential $u\in G^n$ and ceiling $\mu\in G$. Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item For every $k\in\N$ and finite $(A^{\tropmul k})_{ij}=w$, $w \le k\mu + (u_i-u_j) \le k\mu + \normH{u}$.
+  \item For every $k\in\N$ and finite $(A^{\tropmul k})_{ii}=w$, $w\le k\mu$.
+  \item If a closed walk $C$ of length $g\ge 1$ at $c$ attains $w_A(C)=g\mu$, then $(A^{\tropmul(mg)})_{cc}=mg\mu$ for every $m\in\N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Hilbert--Kleene Column Identity \& Reducible Obstruction --- \texttt{thm19}]\label{thm:hilbert-kleene}
+\leavevmode
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Hilbert--Kleene column distance identity:} For any no-positive-cycle $\bar{A}\in G_{\max}^{n\times n}$ ($n\ge 1$) with finite Kleene star $K_{ij}=(\bar{A}^*)_{ij}\in G$, the symmetrized Kleene pseudometric equals the Hilbert projective distance between the corresponding columns of $\bar{A}^*$ identically:
+  \[
+    \normH{(\bar{A}^*)_{\cdot,i} - (\bar{A}^*)_{\cdot,j}} = -(K_{ij}+K_{ji}) = d_A(i,j) \qquad (\forall i,j\in[n]).
+  \]
+  \item \emph{Reducible obstruction witness:} The $2\times 2$ reducible matrix $R=\begin{psmallmatrix}0 & 1\\ -\infty & -1\end{psmallmatrix}$ has no positive cycles ($\mu=0$) yet $(R^*)_{10}=-\infty$, confirming strong connectivity is essential for finiteness of $d_A$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:kleene}(2), $K_{ri}+K_{ij}\le K_{rj}$ implies $K_{ri}-K_{rj}\le -K_{ij}$ for all $r$, with equality at $r=i$ since $K_{ii}=0$; hence $\max_r(K_{ri}-K_{rj})=-K_{ij}$. Symmetrically, $K_{rj}+K_{ji}\le K_{ri}$ implies $K_{ri}-K_{rj}\ge K_{ji}$ for all $r$, with equality at $r=j$ since $K_{jj}=0$; hence $\min_r(K_{ri}-K_{rj})=K_{ji}$. Subtracting gives $\normH{K_{\cdot,i}-K_{\cdot,j}}=-K_{ij}-K_{ji}=d_A(i,j)$.
+\end{proof}
+
+Theorem~\ref{thm:hilbert-kleene}(1) explains geometrically why $d_A$ vanishes on each critical SCC: columns of $\bar{A}^*$ indexed by vertices in the same critical SCC are tropical scalar multiples (additive translates) of one another, hence projectively identical under $\normH{\cdot}$. Finally, our witness atlas (\texttt{thm20}, Table~\ref{tab:lean}) certifies non-vacuity of all four pillars on explicit $\Z$ and $\Q$ witnesses.
+
+% ============================================================================
+\section{Verbatim \texorpdfstring{$6\times 6$}{6x6} Showcase Matrices, Exact Zero-Float Verification, and Lean~4 Audit}
+% ============================================================================
+
+To make every analytical identity transparently checkable by hand and by machine, we exhibit two explicit $6\times 6$ integer showcase matrices (indexed $v_0,\dots,v_5$) alongside our 240-matrix disaggregated benchmark suite.
+
+\begin{example}[Sparse Dual-SCC Matrix $M_{6,A}\in\Rmax^{6\times 6}$ and Dense Cover Matrix $M_{6,B}\in\Z^{6\times 6}$]\label{ex:showcases}
+\[
+  M_{6,A} = \begin{pmatrix}
+    -\infty & 2 & -\infty & -\infty & -\infty & -\infty \\
+    2 & -\infty & 2 & -\infty & -\infty & 0 \\
+    -\infty & -\infty & -\infty & 3 & -\infty & -\infty \\
+    -\infty & -\infty & -\infty & -\infty & 1 & -\infty \\
+    -\infty & -\infty & 2 & -\infty & -\infty & 1 \\
+    1 & -\infty & -\infty & -\infty & -\infty & -1
+  \end{pmatrix}, \qquad
+  M_{6,B} = \begin{pmatrix}
+    1 & 4 & 0 & 1 & -1 & 0 \\
+    2 & 0 & 1 & 0 & 0 & -1 \\
+    0 & 1 & 1 & 5 & 0 & 1 \\
+    -1 & 0 & 1 & 0 & 1 & 0 \\
+    1 & -1 & 0 & 1 & 2 & 3 \\
+    0 & 1 & -1 & 0 & 3 & 1
+  \end{pmatrix}.
+\]
+Exact rational verification (\texttt{verification\_report.json}, SHA-256 \texttt{49142f04\ldots 458143}) certifies:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{$M_{6,A}$ (sparse, dual critical SCCs, $\Sinf\neq\Acrit$, no critical cover):} $\mu(M_{6,A})=2$, two critical SCCs $\{v_0,v_1\}$ (2-cycle) and $\{v_2,v_3,v_4\}$ (3-cycle), non-critical vertex $v_5$, eigenvector $u=(\bar{A}^*)_{\cdot,0}=(0,0,-2,-3,-2,-1)^\top$ ($\normH{u}=3$). The non-critical edges $(v_4,v_5)$ and $(v_5,v_0)$ are tight for $u$, so $\Sinf\neq\Acrit$ entrywise, yet both have identical trace sequence $(0,2,3,2,0,5)$ and Newton characteristic coefficients $e=(1,0,-1,1,0,-1,0)$ (characteristic polynomial $\lambda^6-\lambda^4-\lambda^3+\lambda=\lambda(\lambda^2-1)(\lambda^3-1)$). Single-edge thresholds: $\delta^*_{01}=0$ (critical, slope $1/2$), $\delta^*_{45}=2$ (non-critical, slope $1/6$), $\delta^*_{15}=3$ (non-critical, slope $1/3$), and self-loop $\delta^*_{55}=\mu-A_{55}=3$ (slope $1$). Maximum assignment weight is $10 < 12 = 6\mu$ (no critical cycle cover). Directional derivative with $\eta_{\mathrm{gap}}=1/3$, $D_\infty=2$, $\varepsilon=1/18$ yields exact right derivative $1/2$ with \emph{exact residual $0$}.
+  \item \textbf{$M_{6,B}$ (dense finite-entry, critical cover, sharp Hilbert ceiling):} $\mu(M_{6,B})=3$, three disjoint critical 2-cycles $\{v_0,v_1\},\{v_2,v_3\},\{v_4,v_5\}$ forming a critical cycle cover achieving exact assignment equality $18=6\mu$, eigenvector $u=(0,-1,-2,-4,-2,-2)^\top$ ($\normH{u}=4$), $\Sinf\neq\Acrit$ (four tight non-critical edges $(3,0),(3,1),(3,4),(4,0)$) with identical trace sequence $(0,6,0,6,0,6)$. Finite-entry Hilbert oscillation ceiling $\Delta_{M_{6,B}}=5$ is attained exactly by the Theorem~\ref{thm:hilbert}(3) peaked witness. Exact base-$2$ Maslov traces for $k=1,2,3$ satisfy $8\le 12\le 288$, $64\le 449\le 13824$, and $512\le 7629/2\le 663552$. Directional derivative across all 415 simple cycles ($\eta_{\mathrm{gap}}=3/5$, $\varepsilon=1/10$) has \emph{exact residual $0$}.
+\end{itemize}
+\end{example}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_tropical_v2_certificates.png}
+  \caption{Visual summary of exact v2 certificates. \textbf{(a)} Exact Kleene-star quotient pseudometric $d_A(i,j)=\normH{(\bar{A}^*)_{\cdot,i}-(\bar{A}^*)_{\cdot,j}}$ on $M_{6,A}$, exposing zero-distance critical SCC blocks $\{v_0,v_1\}$ and $\{v_2,v_3,v_4\}$ while $(v_4,v_5),(v_5,v_0)$ are tight non-critical edges ($\Sinf\neq\Acrit$). \textbf{(b)} Exact single-edge phase transitions $\mu(M_{6,A}+\delta e_u e_v^\top)$ illustrating plateau invariance and exact jump thresholds for a critical edge ($\delta^*_{01}=0$), non-critical edge ($\delta^*_{45}=2$), and self-loop ($\delta^*_{55}=3$). \textbf{(c)} Non-asymptotic Maslov log-trace sandwiches ($k=6$) for $M_{6,A}$ and $M_{6,B}$. \textbf{(d)} Disaggregated 240-matrix exact zero-float benchmark audit ($n=3,\dots,8$) and empirical frequency of $\Sinf\neq\Acrit$ with identical characteristic polynomial ($227/240=94.6\%$).}
+  \label{fig:certificates}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Disaggregated exact zero-float benchmark audit (\texttt{scripts/verify\_tropical\_v2.py}, 9,439 AST nodes, 0 violations; canonical report SHA-256 \texttt{49142f04\ldots 458143}). Every instance passed 100\% of Kleene-star, Collatz--Wielandt, Hilbert--Kleene column identity, trace/Newton charpoly, and tropical power-growth checks with exact rational slack $\ge 0$ and exact $0$ directional residual.}
+\label{tab:benchmarks}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Suite & Dim $n$ & Count & Pass & $\Sinf\neq\Acrit$ & Edge Thresh. & Dir.\ Deriv.\ ($0$ res.) & Crit.\ Covers \\
+\midrule
+Sparse $\Rmax^{n\times n}$ & 3 & 20 & 20/20 & 13/20 & 124 & 20/20 & 7/20 \\
+Sparse $\Rmax^{n\times n}$ & 4 & 20 & 20/20 & 18/20 & 170 & 20/20 & 2/20 \\
+Sparse $\Rmax^{n\times n}$ & 5 & 20 & 20/20 & 20/20 & 169 & 20/20 & 0/20 \\
+Sparse $\Rmax^{n\times n}$ & 6 & 20 & 20/20 & 20/20 & 181 & 20/20 & 0/20 \\
+Sparse $\Rmax^{n\times n}$ & 7 & 20 & 20/20 & 20/20 & 181 & --- & --- \\
+Sparse $\Rmax^{n\times n}$ & 8 & 20 & 20/20 & 20/20 & 186 & --- & --- \\
+\midrule
+Dense $\Q^{n\times n}$ & 3 & 20 & 20/20 & 17/20 & 180 & 20/20 & 3/20 \\
+Dense $\Q^{n\times n}$ & 4 & 20 & 20/20 & 19/20 & 200 & 20/20 & 1/20 \\
+Dense $\Q^{n\times n}$ & 5 & 20 & 20/20 & 20/20 & 220 & 20/20 & 0/20 \\
+Dense $\Q^{n\times n}$ & 6 & 20 & 20/20 & 20/20 & 240 & 20/20 & 0/20 \\
+Dense $\Q^{n\times n}$ & 7 & 20 & 20/20 & 20/20 & 260 & --- & --- \\
+Dense $\Q^{n\times n}$ & 8 & 20 & 20/20 & 20/20 & 280 & --- & --- \\
+\midrule
+\textbf{Total} & $3$--$8$ & \textbf{240} & \textbf{240/240} & \textbf{227/240} & \textbf{2,391} & \textbf{160/160} & \textbf{13/160} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardened Zero-Float Verifier \& 6-Suite Red-Team Tests.}
+All 240 benchmarks in Table~\ref{tab:benchmarks} are generated by a deterministic 64-bit integer linear congruential generator (\texttt{IntLCG}, avoiding Python's \texttt{random} module). In addition to the checks summarized in Table~\ref{tab:benchmarks}, all $120/120$ dense $\Q^{n\times n}$ benchmarks verified the exact Hilbert oscillation ceiling, peaked sharpness attainment, and non-expansiveness, and all $96/96$ integer-entry benchmarks with $n\le 6$ ($80$ sparse + $16$ dense) verified exact base-$2$ Maslov entrywise and trace sandwiches plus Hadamard-power submultiplicativity. The companion red-team test suite (\texttt{tests/test\_redteam.py}, 6/6 suites passing on CI) executes live Lean~4.36.0 compilation and axiom auditing, tests 9 synthetic AST forgeries (float literal, complex literal, \texttt{float()}, true division \texttt{/}, non-constant \texttt{**}, negative \texttt{**}, negative \texttt{pow()}, \texttt{import numpy}, \texttt{eval()}), verifies bit-for-bit SHA-256 determinism, and confirms rejection of forged Kleene stars, forged oscillation ceilings, forged critical adjacency matrices, forged Maslov bounds, and forged edge thresholds.
+
+\begin{table}[t]
+\centering
+\caption{Complete 1-to-1 Lean~4.36.0 formalization and exact \texttt{\#print axioms} audit of \texttt{lean/TropicalKleeneV2.lean} (4,009 lines, standalone zero-Mathlib, \texttt{-DwarningAsError=true}, 0 \texttt{sorryAx}, 0 \texttt{Lean.ofReduceBool}). ``C'' denotes constructive (\texttt{[propext]} or \texttt{[propext, Quot.sound]}, zero \texttt{Classical.choice}, 14/20 theorems); ``Cl'' denotes standard classical (\texttt{[propext, Classical.choice, Quot.sound]}, 6/20 theorems).}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcl@{}}
+\toprule
+Ref. & Lean Theorem Name (\texttt{TropicalKleeneV2.*}) & Domain & Ax. & Core Verified Statement \\
+\midrule
+Thm~\ref{thm:semiring} & \texttt{thm01\_trop\_idempotent\_semiring\_and\_monotone} & Any $G$ & C & Tropical semiring laws, assoc., $A^{\tropmul(a+b)}=A^{\tropmul a}\tropmul A^{\tropmul b}$ \\
+Thm~\ref{thm:telescoping} & \texttt{thm02\_walk\_telescoping\_and\_critical\_edge\_potential} & Any $G$ & C$^\dagger$ & Walk telescoping, tightness, $G^c(A)$ cycle closure \\
+Thm~\ref{thm:cw} & \texttt{thm03\_collatz\_wielandt\_universal\_duality\_and\_eigenvector\_equality} & Any $G$ & C & CW upper/lower pigeonhole bounds \& eigenvector eq. \\
+Thm~\ref{thm:kleene} & \texttt{thm04\_kleene\_star\_no\_pos\_cycle\_stabilization\_and\_eigenvector} & Any $G$ & C & Cycle removal, $\bar{A}^{\tropmul k}\le\bar{A}^*$, idemp., $\bar{A}\tropmul\bar{A}^*=\bar{A}^+$, eig. \\
+Thm~\ref{thm:metric} & \texttt{thm05\_kleene\_quotient\_pseudometric\_and\_critical\_scc\_characterization} & Any $G$ & C & Pseudometric $d_A$ \& $d_A(i,j)=0\iff$ same crit.\ SCC \\
+Thm~\ref{thm:hilbert} & \texttt{thm06\_hilbert\_oscillation\_ceiling\_and\_nonexpansiveness} & Any $G$ & C & Ceiling $\normH{A\tropmul x}\le\Delta_A$, non-exp., peaked witness \\
+Thm~\ref{thm:hadamard} & \texttt{thm07\_ell\_p\_superadditivity\_and\_hadamard\_collatz\_wielandt} & \texttt{QField} & Cl & $\sum a_i^k\le(\sum a_i)^k$, $(M^{\circ k})^m\le(M^m)^{\circ k}$, CW bracket \\
+Thm~\ref{thm:diagsim} & \texttt{thm08\_diagonal\_similarity\_row\_sum\_and\_cycle\_lower\_bound} & \texttt{QField} & Cl & Diag.\ sim.\ trace inv., row-sum ceiling, walk lower bd. \\
+Thm~\ref{thm:tight-trace} & \texttt{thm09\_tight\_subgraph\_trace\_identity\_and\_off\_cycle\_counterexample} & $G$, $\Z$ & Cl & $\mathrm{tr}(\Sinf^k)=\mathrm{tr}(\Acrit^k)$ + $2\times 2$ $\Sinf\neq\Acrit$ witness \\
+Thm~\ref{thm:newton} & \texttt{thm10\_newton\_identities\_equal\_traces\_equal\_charpoly} & \texttt{QField} & Cl & Newton recurr., equal traces $\Rightarrow$ identical charpoly \\
+Thm~\ref{thm:maslov} & \texttt{thm11\_exact\_maslov\_dequantization\_sandwich} & $G\to\Q$ & Cl & Entrywise $n^{k-1}$ \& trace $n^{k+1}$ Maslov sandwiches \\
+Thm~\ref{thm:perturb} & \texttt{thm12\_perturbation\_envelopes\_and\_lipschitz\_stability} & Any $G$ & C & $1$-Lipschitz walk envelope \& non-crit.\ edge margin \\
+Thm~\ref{thm:dir-deriv} & \texttt{thm13\_directional\_perturbation\_noncritical\_isolation\_threshold} & \texttt{QField} & C & Division-free isolation gap under $\varepsilon(2D+1)\le\eta$ \\
+Thm~\ref{thm:single-edge} & \texttt{thm14\_single\_edge\_kleene\_threshold\_and\_plateau\_invariance} & Any $G$ & C & Plateau, threshold crit., jump, self-loop $u=v$ law \\
+Thm~\ref{thm:zero-thresh} & \texttt{thm15\_critical\_edge\_zero\_threshold\_and\_noncritical\_strict\_positivity} & Any $G$ & C & $\delta^*_{ab}\ge 0$ and $\delta^*_{ab}=0\iff (a,b)\in E^c(\bar{A})$ \\
+Thm~\ref{thm:assign-ub} & \texttt{thm16\_assignment\_cycle\_universal\_upper\_bound} & Any $G$ & C & Permutation sum $\sum_i A_{i,\sigma(i)}\le n\mu$ \\
+Thm~\ref{thm:assign-iff} & \texttt{thm17\_assignment\_cycle\_equality\_iff\_critical\_cover} & Any $G$ & Cl & $\sum_i A_{i,\sigma(i)}=n\mu\iff$ critical cycle cover \\
+Thm~\ref{thm:power} & \texttt{thm18\_tropical\_power\_growth\_and\_periodic\_critical\_attainment} & Any $G$ & C & $(A^{\tropmul k})_{ij}\le k\mu+\normH{u}$ \& periodic $(A^{\tropmul mg})_{cc}=mg\mu$ \\
+Thm~\ref{thm:hilbert-kleene} & \texttt{thm19\_hilbert\_kleene\_column\_identity\_and\_reducible\_obstruction} & $G$, $\Z$ & C & $\normH{K_{\cdot,i}-K_{\cdot,j}}=d_A(i,j)$ + reducible $2\times 2$ witness \\
+Atlas & \texttt{thm20\_concrete\_nonvacuity\_witness\_atlas} & $\Z$, $\Q$ & C & Concrete non-vacuity certificates across all 4 pillars \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\scriptsize $^\dagger$\,\texttt{thm02} depends only on \texttt{[propext]} (not even \texttt{Quot.sound}).}
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
+\section{Epistemic Scope Boundaries and Honest Positioning}
+% ============================================================================
+
+To ensure strict scientific calibration, we state the exact scope of our claims:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Novelty vs.\ unification:} Classical max-plus foundations (Karp's cycle mean~\cite{Karp1978}, Kleene-star eigenvectors~\cite{Baccelli1992,Butkovic2010}, Collatz--Wielandt duality~\cite{Akian2005,Gaubert2004}, Friedland's Hadamard-power limit~\cite{Friedland1986}, and Maslov dequantization~\cite{LitvinovMaslov1998}) are well established in the literature. Our contribution is their \emph{self-contained, machine-checked unification over arbitrary linearly ordered abelian groups} together with quantitative tightenings and corrections: the explicit $\Sinf\neq\Acrit$ trace/Newton spectral rigidity theorem (Theorems~\ref{thm:tight-trace}--\ref{thm:newton}), the explicit Hilbert--Kleene column distance identity (Theorem~\ref{thm:hilbert-kleene}), the constructive peaked sharpness witness for the oscillation ceiling (Theorem~\ref{thm:hilbert}(3)), the division-free directional-perturbation margin (Theorem~\ref{thm:dir-deriv}), and the unified off-diagonal and self-loop single-edge threshold theorem (Theorem~\ref{thm:single-edge}).
+  \item \textbf{Finite-dimensional and irreducibility boundaries:} All matrix results apply to finite dimension $n\ge 1$. Extended-real matrices $A\in G_{\max}^{n\times n}$ require irreducibility (strong connectivity) to guarantee finite Kleene star $K\in G^{n\times n}$ and finite metric $d_A$, as certified by the reducible obstruction witness in Theorem~\ref{thm:hilbert-kleene}(2). The Hilbert oscillation ceiling $\Delta_A$ (Theorem~\ref{thm:hilbert}) applies specifically to \emph{finite-entry} matrices $A\in G^{n\times n}$.
+  \item \textbf{Algebraic vs.\ transcendental Maslov passage:} Our Lean~4 formalization of Theorem~\ref{thm:maslov} proves the exact non-asymptotic multiplicative sandwiches over $\Q$ (valid for any monotone exponential homomorphism $E:G\to\Q_{\ge 0}$, such as $E(a)=2^{\beta a}$ on integer-valued matrices). The final passage to real logarithms $\frac{1}{\beta}\ln\rho(M_\beta)$ and the analytic Perron--Frobenius limit $\beta\to\infty$ is standard real analysis applied to those exact rational/real inequalities and is not formalized in Lean~4.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Karp1978}
+R.~M. Karp, \emph{A characterization of the minimum cycle mean in a digraph}, Discrete Mathematics \textbf{23} (1978), 309--311.
+
+\bibitem{Friedland1986}
+S.~Friedland, \emph{Limit eigenvalues of nonnegative matrices}, Linear Algebra and its Applications \textbf{74} (1986), 173--178.
+
+\bibitem{Baccelli1992}
+F.~Baccelli, G.~Cohen, G.~J. Olsder, and J.-P. Quadrat, \emph{Synchronization and Linearity: An Algebra for Discrete Event Systems}, Wiley, 1992.
+
+\bibitem{LitvinovMaslov1998}
+G.~L. Litvinov and V.~P. Maslov, \emph{The correspondence principle for idempotent calculus and some computer applications}, in \emph{Idempotency}, Cambridge University Press, 1998, 420--443.
+
+\bibitem{Gaubert2004}
+S.~Gaubert and J.~Gunawardena, \emph{The Perron--Frobenius theorem for homogeneous, monotone functions}, Transactions of the American Mathematical Society \textbf{356} (2004), 4931--4950.
+
+\bibitem{Akian2005}
+M.~Akian, R.~Bapat, and S.~Gaubert, \emph{Max-plus algebra}, in \emph{Handbook of Linear Algebra}, Chapman \& Hall/CRC, 2006.
+
+\bibitem{Heidergott2006}
+B.~Heidergott, G.~J. Olsder, and J.~van der Woude, \emph{Max Plus at Work: Modeling and Analysis of Synchronized Systems}, Princeton University Press, 2006.
+
+\bibitem{Butkovic2010}
+P.~Butkovi\v{c}, \emph{Max-linear Systems: Theory and Algorithms}, Springer Monographs in Mathematics, Springer, 2010.
+\end{thebibliography}
+
+\end{document}
