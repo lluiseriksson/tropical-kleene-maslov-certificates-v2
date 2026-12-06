@@ -45,6 +45,8 @@ def ast_audit_source(source: str, filename: str = "<string>") -> dict[str, Any]:
             violations.append(f"line {node.lineno}: float/complex literal {node.value!r}")
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
             violations.append(f"line {node.lineno}: true division operator '/' (ast.Div) forbidden")
+        elif isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Div):
+            violations.append(f"line {node.lineno}: augmented true division '/=' (ast.Div) forbidden")
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 root = alias.name.split(".")[0]
@@ -454,8 +456,8 @@ def gen_dense_rational_benchmark(n: int, idx: int, rng: IntLCG) -> TMat:
 def showcase_matrices() -> dict[str, dict[str, Any]]:
     """Two explicit 6x6 integer showcase matrices printed verbatim in the PDF."""
     # Showcase M6_A: Sparse 6x6 integer matrix with TWO critical SCCs ({0,1} 2-cycle & {2,3,4} 3-cycle,
-    # both mean mu = 2), plus an off-cycle tight bridge (1 -> 2) with weight 2 (so S_inf != A_crit!),
-    # plus non-critical vertex 5 with self-loop -1 (self-loop threshold delta*_{55} = 3) and chord (4 -> 5 -> 0).
+    # both mean mu = 2), tight non-critical edges (4 -> 5) and (5 -> 0) for u=(Abar*)_{.,0} (so S_inf != A_crit!),
+    # plus non-critical vertex 5 with self-loop -1 (self-loop threshold delta*_{55} = 3) and chord (1 -> 2).
     M6_A: TMat = [
         [None,           Fraction(2, 1), None,           None,           None,           None],
         [Fraction(2, 1), None,           Fraction(2, 1), None,           None,           Fraction(0, 1)],
@@ -709,11 +711,15 @@ def verify_single_matrix(
                     n_kp1 = n_kp1 * Fraction(n, 1)
                 e_kmu = frac_pow(Fraction(2, 1), k_mu.numerator)
                 assert tr1 <= n_kp1 * e_kmu, "Maslov trace ceiling failed"
+                has_crit_len_k = any(A_pow[i][i] == k_mu for i in range(n))
+                if has_crit_len_k:
+                    assert e_kmu <= tr1, "Maslov critical-length trace lower bound failed"
                 if detailed:
                     k_records.append({
                         "k": k,
+                        "has_critical_closed_walk_of_len_k": has_crit_len_k,
                         "trace_M1_pow_k": frac_str(tr1),
-                        "lower_2_pow_kmu": frac_str(e_kmu),
+                        "lower_2_pow_kmu_if_crit_len_k": frac_str(e_kmu) if has_crit_len_k else None,
                         "upper_nkp1_2_pow_kmu": frac_str(n_kp1 * e_kmu),
                     })
         # Also verify Hadamard Collatz-Wielandt bracket (Thm 7(iii)): M1 v <= R v => M2 v^{o2} <= R^2 v^{o2}

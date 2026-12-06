@@ -10,9 +10,9 @@ This repository provides the complete standalone **Lean 4.36.0** formalization (
 
 ### Key Highlights of the v2 Upgrade
 
-1. **Standalone Lean 4.36.0 Formalization (`lean/TropicalKleeneV2.lean`, 4,009 lines, 20/20 theorems):**
+1. **Standalone Lean 4.36.0 Formalization (`lean/TropicalKleeneV2.lean`, 4,139 lines, 20/20 theorems):**
    - Parametric over any linearly ordered abelian group (`LinOrdAddCommGroup G`, instantiated on `Int` and a constructive-order rational quotient `QField`).
-   - **Zero forbidden axioms** (`sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`): **14/20 constructive** (`[propext]` or `[propext, Quot.sound]`, zero `Classical.choice`) and **6/20 standard classical** (`[propext, Classical.choice, Quot.sound]`), verified by `lean/AuditAxioms.lean`.
+   - **Zero forbidden axioms** (`sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`): **13/20 constructive** (`[propext]` or `[propext, Quot.sound]`, zero `Classical.choice`) and **7/20 standard classical** (`[propext, Classical.choice, Quot.sound]`), verified by `lean/AuditAxioms.lean`.
    - Closes every v1 proof gap and edge case:
      - Up-front universal walk telescoping & critical-subgraph cycle closure (`thm02`).
      - Complete Collatz–Wielandt eigenvector attainment & cycle-removal Kleene-star stabilization $\bar{A} \otimes \bar{A}^* = \bar{A}^+$ (`thm03`, `thm04`).
@@ -24,18 +24,18 @@ This repository provides the complete standalone **Lean 4.36.0** formalization (
      - Complete permutation-sum assignment-cycle duality biconditional (`thm16`, `thm17`), uniform tropical power-growth envelopes & periodic critical attainment (`thm18`), and concrete witness atlas (`thm20`).
 
 2. **Exact Zero-Float Verification (`scripts/verify_tropical_v2.py` -> `verification_report.json`):**
-   - Hardened AST self-audit: **9,439 AST nodes inspected, 0 violations** (zero `float`, zero `/`, zero non-constant/negative `**`/`pow`, zero `eval`/`exec`/`compile`/`__import__`/`importlib`, zero numerical libraries).
+   - Hardened AST self-audit: **9,523 AST nodes inspected, 0 violations** (zero `float`, zero `/` and `/=`, zero non-constant/negative `**`/`pow`, zero `eval`/`exec`/`compile`/`__import__`/`importlib`, zero numerical libraries).
    - **240 disaggregated benchmarks** (`120` sparse irreducible $\mathbb{R}_{\max}^{n\times n}$ + `120` dense finite-entry $\mathbb{Q}^{n\times n}$, $n = 3 \dots 8$, 20 per dimension) + **2 explicit $6\times 6$ integer showcase matrices** ($M_{6,A}, M_{6,B}$) + explicit $2\times 2$ $S_\infty \ne A_{\mathrm{crit}}$ counterexample:
      - **240/240** exact passes (0 float roundoff, 0 negative slacks).
      - **227/240 (94.6%)** satisfy $S_\infty \neq A_{\mathrm{crit}}$ entrywise (`111/120` sparse, `116/120` dense) while matching identically in all traces and Newton characteristic polynomial coefficients.
      - **2,391** single-edge thresholds (including self-loops) verified exact.
      - **160/160** directional derivatives ($n \le 6$) verified to **exact `0` rational residual**.
      - **160/160** full-permutation assignment-cycle checks ($n \le 6$) and **96/96** exact base-$2$ Maslov sandwiches verified.
-   - Canonical report SHA-256: `49142f04bff2d8bd3d7e930db71c532a5081fa53890a7e32f868ed1f52458143`.
+   - Canonical report SHA-256: `744afbd6bf37428923158aaa5408514c7a536b7add0037f2fbc3fee2cec0e6d6`.
 
 3. **6-Suite Adversarial Red-Team Harness (`tests/test_redteam.py`):**
-   - Live Lean 4.36.0 compile (`-DwarningAsError=true`) + 20-theorem exact axiom audit.
-   - Hardened AST self-audit + 9 synthetic AST forgeries.
+   - Live Lean 4.36.0 compile (`-DwarningAsError=true`) + exact 20-theorem axiom-set audit.
+   - Hardened AST self-audit + 10 synthetic AST forgeries (including `/=` augmented true division).
    - Bit-for-bit determinism & schema audit of `verification_report.json`.
    - Mathematical forgery rejection across all 4 pillars (Kleene star/Hilbert/reducible obstruction, $S_\infty$ vs. $A_{\mathrm{crit}}$/Maslov sandwiches, single-edge thresholds/directional derivatives/assignment-cycle duality).
 
@@ -60,7 +60,7 @@ pytest -v tests/test_redteam.py
 
 ## Repository Layout
 
-- `lean/TropicalKleeneV2.lean` — Standalone Lean 4.36.0 formalization of Theorems 1–20 (4,009 lines).
+- `lean/TropicalKleeneV2.lean` — Standalone Lean 4.36.0 formalization of Theorems 1–20 (4,139 lines).
 - `lean/AuditAxioms.lean` — Machine-checked `#print axioms` audit for all 20 theorems.
 - `scripts/verify_tropical_v2.py` — Hardened zero-float exact rational verifier (`int`/`Fraction` only).
 - `scripts/make_figures.py` — Reproducible 4-panel 300 DPI matplotlib figure generator.

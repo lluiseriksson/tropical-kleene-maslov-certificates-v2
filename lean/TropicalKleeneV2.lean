@@ -1151,13 +1151,19 @@ theorem thm01_trop_idempotent_semiring_and_monotone {G : Type} [LinOrdAddCommGro
       tMul tBot x = tBot ∧
       tMul x (tAdd y z) = tAdd (tMul x y) (tMul x z) ∧
       tMul (tAdd x y) z = tAdd (tMul x z) (tMul y z)) ∧
+    (∀ x1 x2 y1 y2 : Trop G, tLe x1 x2 → tLe y1 y2 →
+      tLe (tAdd x1 y1) (tAdd x2 y2) ∧ tLe (tMul x1 y1) (tMul x2 y2)) ∧
     (∀ (n : Nat) (A B C : TMat G n) (a b : Nat) (i j : Fin n),
       tMatMul (tMatMul A B) C i j = tMatMul A (tMatMul B C) i j ∧
-      tMatPow A (a + b) i j = tMatMul (tMatPow A a) (tMatPow A b) i j) :=
+      tMatPow A (a + b) i j = tMatMul (tMatPow A a) (tMatPow A b) i j) ∧
+    (∀ (n : Nat) (A1 A2 B1 B2 : TMat G n), tMatLe A1 A2 → tMatLe B1 B2 →
+      tMatLe (tMatMul A1 B1) (tMatMul A2 B2)) :=
   ⟨fun x y z => ⟨tAdd_assoc x y z, tAdd_comm x y, tAdd_idem x, tBot_add x,
                  tMul_assoc x y z, tMul_comm x y, tOne_mul x, tBot_mul x,
                  tMul_add_left x y z, tMul_add_right x y z⟩,
-   fun _ A B C a b i j => ⟨tMatMul_assoc A B C i j, tMatPow_add A a b i j⟩⟩
+   fun _ _ _ _ hx hy => ⟨tAdd_le_add hx hy, tMul_le_mul hx hy⟩,
+   fun _ A B C a b i j => ⟨tMatMul_assoc A B C i j, tMatPow_add A a b i j⟩,
+   fun _ _ _ _ _ hA hB => tMatMul_le_mul hA hB⟩
 
 /-- Theorem 2 (Universal Walk Telescoping, Critical-Edge Tightness, and Critical-Subgraph Cycle Closure):
     Resolves v1's forward-dependency gap (Thms 2.1(b), 3.1(c), 4.1(b), 5.1(a)) up front over ANY `G`:
@@ -3103,17 +3109,24 @@ theorem thm13_directional_perturbation_noncritical_isolation_threshold {n : Nat}
       ∀ (i : Fin n) (st : List (Fin n)) (wD : QField),
         walkWeight Δ i st = some wD →
         -(QField.ofNat st.length * D) ≤ wD ∧ wD ≤ QField.ofNat st.length * D) ∧
-    (∀ (μ η D eps : QField) (Lc Lnc : Nat) (wAnc wDnc wAc wDc : QField),
+    (∀ (μ η D eps : QField) (c1 c2 : Fin n) (st_c st_nc : List (Fin n))
+      (wAc wDc wAnc wDnc : QField),
       (0 : QField) ≤ D → (0 : QField) ≤ eps →
+      (∀ a b d, Δ a b = some d → (-D) ≤ d ∧ d ≤ D) →
       eps * (QField.ofNat 2 * D + 1) ≤ η →
-      wAnc ≤ QField.ofNat Lnc * μ + -(QField.ofNat Lnc * η) →
-      wAc = QField.ofNat Lc * μ →
-      wDnc ≤ QField.ofNat Lnc * D →
-      -(QField.ofNat Lc * D) ≤ wDc →
-      QField.ofNat Lc * (wAnc + eps * wDnc) + QField.ofNat (Lc * Lnc) * eps ≤
-      QField.ofNat Lnc * (wAc + eps * wDc)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro eps i st
+      walkWeight A c1 st_c = some wAc → walkWeight Δ c1 st_c = some wDc →
+      walkWeight A c2 st_nc = some wAnc → walkWeight Δ c2 st_nc = some wDnc →
+      wAc = QField.ofNat st_c.length * μ →
+      wAnc ≤ QField.ofNat st_nc.length * μ + -(QField.ofNat st_nc.length * η) →
+      ∃ (wPc wPnc : QField),
+        walkWeight (tMatPerturb A Δ eps) c1 st_c = some wPc ∧
+        walkWeight (tMatPerturb A Δ eps) c2 st_nc = some wPnc ∧
+        QField.ofNat st_c.length * wPnc + QField.ofNat (st_c.length * st_nc.length) * eps ≤
+        QField.ofNat st_nc.length * wPc) := by
+  have hlin : ∀ (eps : QField) (i : Fin n) (st : List (Fin n)) (wA wD : QField),
+      walkWeight A i st = some wA → walkWeight Δ i st = some wD →
+      walkWeight (tMatPerturb A Δ eps) i st = some (wA + eps * wD) := by
+    intro eps i st
     induction st generalizing i with
     | nil =>
         intro wA wD hA hD
@@ -3143,7 +3156,12 @@ theorem thm13_directional_perturbation_noncritical_isolation_threshold {n : Nat}
                         simp only [walkWeight, tMatPerturb, ha1, hd1, ih v a2 d2 ha2 hd2]
                         change some ((a1 + eps * d1) + (a2 + eps * d2)) = some ((a1 + a2) + eps * (d1 + d2))
                         congr 1; rw [q_mul_add]; ac_rfl
-  · intro D _ hD i st
+  have hDbnd : ∀ (D : QField), (0 : QField) ≤ D →
+      (∀ a b d, Δ a b = some d → (-D) ≤ d ∧ d ≤ D) →
+      ∀ (i : Fin n) (st : List (Fin n)) (wD : QField),
+        walkWeight Δ i st = some wD →
+        -(QField.ofNat st.length * D) ≤ wD ∧ wD ≤ QField.ofNat st.length * D := by
+    intro D _ hD i st
     induction st generalizing i with
     | nil =>
         intro wD hwD
@@ -3171,17 +3189,22 @@ theorem thm13_directional_perturbation_noncritical_isolation_threshold {n : Nat}
                   gNeg_add (G := QField) D (QField.ofNat vs.length * D)
                 rw [hneg_add]
                 exact ⟨q_add_le_add h1.1 h2.1, q_add_le_add h1.2 h2.2⟩
-  · intro μ η D eps Lc Lnc wAnc wDnc wAc wDc _ heps hthresh hnc hc hDnc hDc
+  refine ⟨hlin, hDbnd, ?_⟩
+  · intro μ η D eps c1 c2 st_c st_nc wAc wDc wAnc wDnc hDnn heps hDall hthresh hAc hDc hAnc hDnc hc hnc
+    refine ⟨wAc + eps * wDc, wAnc + eps * wDnc, hlin eps c1 st_c wAc wDc hAc hDc,
+            hlin eps c2 st_nc wAnc wDnc hAnc hDnc, ?_⟩
+    have hDnc_ub := (hDbnd D hDnn hDall c2 st_nc wDnc hDnc).2
+    have hDc_lb := (hDbnd D hDnn hDall c1 st_c wDc hDc).1
+    let Lc := st_c.length
+    let Lnc := st_nc.length
     have hLc : (0 : QField) ≤ QField.ofNat Lc := q_ofNat_nonneg Lc
     have hLnc : (0 : QField) ≤ QField.ofNat Lnc := q_ofNat_nonneg Lnc
     have hProd : (0 : QField) ≤ QField.ofNat (Lc * Lnc) := q_ofNat_nonneg (Lc * Lnc)
-    -- Bound LHS from above
     have h1 : wAnc + eps * wDnc ≤ (QField.ofNat Lnc * μ + -(QField.ofNat Lnc * η)) + eps * (QField.ofNat Lnc * D) :=
-      q_add_le_add hnc (q_mul_le_mul_of_nonneg_left hDnc heps)
+      q_add_le_add hnc (q_mul_le_mul_of_nonneg_left hDnc_ub heps)
     have hLHS := q_mul_le_mul_of_nonneg_left h1 hLc
-    -- Bound RHS from below
     have h2 : QField.ofNat Lc * μ + eps * (-(QField.ofNat Lc * D)) ≤ wAc + eps * wDc := by
-      rw [hc]; exact q_add_le_add (q_le_refl _) (q_mul_le_mul_of_nonneg_left hDc heps)
+      rw [hc]; exact q_add_le_add (q_le_refl _) (q_mul_le_mul_of_nonneg_left hDc_lb heps)
     have hRHS := q_mul_le_mul_of_nonneg_left h2 hLnc
     -- Show gap inequality using `eps * (2*D + 1) ≤ η`
     have hneg_mul : ∀ x y : QField, x * (-y) = -(x * y) := by
@@ -3725,7 +3748,8 @@ def shiftTMat {G : Type} [LinOrdAddCommGroup G] {n : Nat} (A : TMat G n) (μ : G
 /-- Theorem 17 (Exact Assignment-Cycle Equality ↔ Critical Cycle Cover Biconditional):
     Under the hypotheses of `thm16`, letting `Abar := shiftTMat A μ`:
     `∑_i w i = n • μ ↔ ∀ i : Fin n, isCritEdge Abar i (σ i)`!
-    (Proved 100% constructively via permutation orbit closure using `fin_pigeonhole` + injectivity of `σ`!) -/
+    (Proved via permutation orbit closure using `fin_pigeonhole` and injectivity of `σ`;
+     uses standard `[propext, Classical.choice, Quot.sound]`, classified `Cl` in Table 2.) -/
 theorem thm17_assignment_cycle_equality_iff_critical_cover {G : Type} [LinOrdAddCommGroup G] {n : Nat}
     (A : TMat G n) (u : TVec G n) (μ : G)
     (hpot : ∀ a b w, A a b = some w → gLe (gSub (gAdd w (u b)) (u a)) μ)
@@ -3977,12 +4001,105 @@ def witMat2 : TMat Int 2 := fun i j =>
   | 1, 0 => some (-2)
   | _, _ => some 0
 
+/-- Concrete base-2 exponential `z ↦ 2^z` on `Int` into `QField`, proving `MaslovExp Int` non-vacuous! -/
+def qPow2Int : Int → QField
+  | Int.ofNat k => QField.ofNat (2 ^ k)
+  | Int.negSucc k => QField.rat 1 (2 ^ (k + 1)) (Nat.pow_pos (by omega))
+
+private theorem qPow2Int_add (a b : Int) : qPow2Int (a + b) = qPow2Int a * qPow2Int b := by
+  have hmul_nat : ∀ m n : Nat,
+      QField.ofNat (2 ^ (m + n)) = QField.ofNat (2 ^ m) * QField.ofNat (2 ^ n) := fun m n => by
+    rw [Nat.pow_add, q_ofNat_mul]
+  have hmix : ∀ m k : Nat,
+      qPow2Int ((m : Int) + Int.negSucc k) =
+      QField.ofNat (2 ^ m) * QField.rat 1 (2 ^ (k + 1)) (Nat.pow_pos (by omega)) := by
+    intro m k
+    by_cases hge : k + 1 ≤ m
+    · have heq : (m : Int) + Int.negSucc k = Int.ofNat (m - (k + 1)) := by
+        rw [Int.negSucc_eq, Int.ofNat_eq_natCast]; omega
+      rw [heq]; dsimp only [qPow2Int]
+      apply Quot.sound; unfold QRat.eqv QRat.mul
+      simp only [Int.mul_one, Int.one_mul, Int.natCast_one, Int.natCast_mul]
+      have hpow : (2 ^ (m - (k + 1))) * (2 ^ (k + 1)) = 2 ^ m := by
+        rw [← Nat.pow_add, Nat.sub_add_cancel hge]
+      exact_mod_cast hpow
+    · have heq : (m : Int) + Int.negSucc k = Int.negSucc (k - m) := by
+        rw [Int.negSucc_eq, Int.negSucc_eq]; omega
+      rw [heq]; dsimp only [qPow2Int]
+      apply Quot.sound; unfold QRat.eqv QRat.mul
+      simp only [Int.mul_one, Int.one_mul, Int.natCast_one, Int.natCast_mul]
+      have hpow : 2 ^ (k + 1) = (2 ^ m) * (2 ^ (k - m + 1)) := by
+        rw [← Nat.pow_add]; congr 1; omega
+      exact_mod_cast hpow
+  cases a with
+  | ofNat m =>
+      cases b with
+      | ofNat n =>
+          have : Int.ofNat m + Int.ofNat n = Int.ofNat (m + n) := rfl
+          rw [this]; exact hmul_nat m n
+      | negSucc k => exact hmix m k
+  | negSucc j =>
+      cases b with
+      | ofNat n =>
+          rw [Int.add_comm, q_mul_comm]; exact hmix n j
+      | negSucc k =>
+          have hns : Int.negSucc j + Int.negSucc k = Int.negSucc (j + k + 1) := by
+            rw [Int.negSucc_eq, Int.negSucc_eq, Int.negSucc_eq]; omega
+          rw [hns]; dsimp only [qPow2Int]
+          apply Quot.sound; unfold QRat.eqv QRat.mul
+          simp only [Int.one_mul, Int.natCast_mul]
+          have hpow : 2 ^ (j + 1) * 2 ^ (k + 1) = 2 ^ (j + k + 1 + 1) := by
+            rw [← Nat.pow_add]; congr 1; omega
+          exact_mod_cast hpow
+
+private theorem qPow2Int_mono {a b : Int} (hab : a ≤ b) : qPow2Int a ≤ qPow2Int b := by
+  have hpow_le : ∀ {m n : Nat}, m ≤ n → ((2 ^ m : Nat) : Int) ≤ ((2 ^ n : Nat) : Int) :=
+    fun hmn => Int.ofNat_le.mpr (Nat.pow_le_pow_right (by omega) hmn)
+  cases a with
+  | ofNat m =>
+      cases b with
+      | ofNat n =>
+          change QField.le (Quot.mk QRat.eqv ⟨↑(2 ^ m), 1, by omega⟩) (Quot.mk QRat.eqv ⟨↑(2 ^ n), 1, by omega⟩)
+          rw [q_le_mk_iff]; unfold QRat.le; simp only [Int.natCast_one, Int.mul_one]
+          exact hpow_le (Int.ofNat_le.mp hab)
+      | negSucc k =>
+          rw [Int.ofNat_eq_natCast, Int.negSucc_eq] at hab; omega
+  | negSucc j =>
+      cases b with
+      | ofNat n =>
+          change QField.le (Quot.mk QRat.eqv ⟨1, 2 ^ (j + 1), Nat.pow_pos (by omega)⟩)
+                           (Quot.mk QRat.eqv ⟨↑(2 ^ n), 1, by omega⟩)
+          rw [q_le_mk_iff]; unfold QRat.le; simp only [Int.natCast_one, Int.mul_one]
+          have hpos : 1 ≤ (2 ^ n) * (2 ^ (j + 1)) := Nat.mul_pos (Nat.pow_pos (by omega)) (Nat.pow_pos (by omega))
+          exact_mod_cast hpos
+      | negSucc k =>
+          change QField.le (Quot.mk QRat.eqv ⟨1, 2 ^ (j + 1), Nat.pow_pos (by omega)⟩)
+                           (Quot.mk QRat.eqv ⟨1, 2 ^ (k + 1), Nat.pow_pos (by omega)⟩)
+          rw [q_le_mk_iff]; unfold QRat.le; simp only [Int.one_mul]
+          rw [Int.negSucc_eq, Int.negSucc_eq] at hab
+          exact hpow_le (by omega)
+
+/-- Concrete `MaslovExp Int` instance `z ↦ 2^z` over `QField`. -/
+def pow2Exp : MaslovExp Int where
+  eval := qPow2Int
+  eval_zero := rfl
+  eval_nonneg := fun z => by
+    cases z with
+    | ofNat k => exact q_ofNat_nonneg (2 ^ k)
+    | negSucc k =>
+        change QField.le (Quot.mk QRat.eqv ⟨0, 1, by omega⟩)
+                         (Quot.mk QRat.eqv ⟨1, 2 ^ (k + 1), Nat.pow_pos (by omega)⟩)
+        rw [q_le_mk_iff]; unfold QRat.le; simp
+  eval_add := qPow2Int_add
+  eval_mono := fun {a b} h => qPow2Int_mono h
+
 /-- Theorem 20 (Concrete Non-Vacuity Witness Atlas):
     Explicitly certifies on concrete `Int` and `QField` witnesses that every pillar is non-vacuous:
     (i) Exact Kleene star `K(0,1) = -1, K(1,0) = -2`, Kleene metric `d_A(0,1) = 3 = ‖col_0 - col_1‖_H`;
     (ii) Exact single-edge thresholds: off-diagonal `δ*_{01} = -(-1 + (-2)) = 3`, self-loop `δ*_{00} = 0`;
     (iii) Assignment-cycle attainment vs strict gap: `id` achieves `0 + 0 = 0 = 2·μ`, swap gives `-1 + -2 = -3 < 0`;
-    (iv) Exact `QField` Maslov `B = 2` trace sandwich on `n = 2` (`2 ≤ 2 + 1/8 ≤ 4` for `k = 1`, etc.)! -/
+    (iv) Live `maslovMat` / `qMatTrace` `B = 2` Maslov trace sandwich on `witMat2` at `k = 2`:
+         `qMatTrace (qMatPow (maslovMat pow2Exp witMat2) 2) = 9/4` and `1 ≤ 9/4 ≤ 8`! -/
 theorem thm20_concrete_nonvacuity_witness_atlas :
     (kleeneStar witMat2 ⟨0, by omega⟩ ⟨1, by omega⟩ = some (-1) ∧
      kleeneStar witMat2 ⟨1, by omega⟩ ⟨0, by omega⟩ = some (-2) ∧
@@ -3994,17 +4111,28 @@ theorem thm20_concrete_nonvacuity_witness_atlas :
     (gListSum ((finList 2).map fun i => match witMat2 i i with | some w => w | none => 0) = (0 : Int) ∧
      gListSum ((finList 2).map fun i =>
        match witMat2 i ⟨1 - i.val, by omega⟩ with | some w => w | none => 0) = (-3 : Int)) ∧
-    ((QField.ofNat 2 ≤ QField.ofNat 2 + QField.rat 1 8 (by omega)) ∧
-     (QField.ofNat 2 + QField.rat 1 8 (by omega) ≤ QField.ofNat 4)) := by
+    (qMatTrace (qMatPow (maslovMat pow2Exp witMat2) 2) = QField.rat 9 4 (by omega) ∧
+     QField.ofNat 1 ≤ qMatTrace (qMatPow (maslovMat pow2Exp witMat2) 2) ∧
+     qMatTrace (qMatPow (maslovMat pow2Exp witMat2) 2) ≤ QField.ofNat 8) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · decide
   · decide
   · decide
-  · constructor
-    · change QField.le (Quot.mk QRat.eqv ⟨2, 1, by omega⟩) (Quot.mk QRat.eqv (QRat.add ⟨2, 1, by omega⟩ ⟨1, 8, by omega⟩))
-      rw [q_le_mk_iff]; unfold QRat.le QRat.add; decide
-    · change QField.le (Quot.mk QRat.eqv (QRat.add ⟨2, 1, by omega⟩ ⟨1, 8, by omega⟩)) (Quot.mk QRat.eqv ⟨4, 1, by omega⟩)
-      rw [q_le_mk_iff]; unfold QRat.le QRat.add; decide
+  · have htr : qMatTrace (qMatPow (maslovMat pow2Exp witMat2) 2) = QField.rat 9 4 (by omega) := by
+      simp only [qMatTrace, qMatPow, qMatMul, qMatId, finList, List.range, List.range.loop, List.pmap,
+                 List.map_cons, List.map_nil, qSum, maslovMat, pow2Exp, witMat2, qPow2Int,
+                 Fin.mk.injEq, ite_true, ite_false, Nat.reduceEqDiff,
+                 q_mul_one, q_mul_zero, q_add_zero, q_zero_add]
+      apply Quot.sound
+      unfold QRat.eqv QRat.add QRat.mul
+      decide
+    refine ⟨htr, ?_, ?_⟩
+    · rw [htr]
+      change QField.le (Quot.mk QRat.eqv ⟨1, 1, by omega⟩) (Quot.mk QRat.eqv ⟨9, 4, by omega⟩)
+      rw [q_le_mk_iff]; unfold QRat.le; decide
+    · rw [htr]
+      change QField.le (Quot.mk QRat.eqv ⟨9, 4, by omega⟩) (Quot.mk QRat.eqv ⟨8, 1, by omega⟩)
+      rw [q_le_mk_iff]; unfold QRat.le; decide
 
 end AssignmentPowerAndWitnesses
 

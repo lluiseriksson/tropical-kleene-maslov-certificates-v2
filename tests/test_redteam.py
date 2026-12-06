@@ -56,21 +56,27 @@ EXPECTED_THEOREMS = [
     "thm20_concrete_nonvacuity_witness_atlas",
 ]
 
-CONSTRUCTIVE_THEOREMS = {
-    "thm01_trop_idempotent_semiring_and_monotone",
-    "thm02_walk_telescoping_and_critical_edge_potential",
-    "thm03_collatz_wielandt_universal_duality_and_eigenvector_equality",
-    "thm04_kleene_star_no_pos_cycle_stabilization_and_eigenvector",
-    "thm05_kleene_quotient_pseudometric_and_critical_scc_characterization",
-    "thm06_hilbert_oscillation_ceiling_and_nonexpansiveness",
-    "thm12_perturbation_envelopes_and_lipschitz_stability",
-    "thm13_directional_perturbation_noncritical_isolation_threshold",
-    "thm14_single_edge_kleene_threshold_and_plateau_invariance",
-    "thm15_critical_edge_zero_threshold_and_noncritical_strict_positivity",
-    "thm16_assignment_cycle_universal_upper_bound",
-    "thm18_tropical_power_growth_and_periodic_critical_attainment",
-    "thm19_hilbert_kleene_column_identity_and_reducible_obstruction",
-    "thm20_concrete_nonvacuity_witness_atlas",
+EXPECTED_EXACT_AXIOMS: dict[str, set[str]] = {
+    "thm01_trop_idempotent_semiring_and_monotone": {"propext", "Quot.sound"},
+    "thm02_walk_telescoping_and_critical_edge_potential": {"propext"},
+    "thm03_collatz_wielandt_universal_duality_and_eigenvector_equality": {"propext", "Quot.sound"},
+    "thm04_kleene_star_no_pos_cycle_stabilization_and_eigenvector": {"propext", "Quot.sound"},
+    "thm05_kleene_quotient_pseudometric_and_critical_scc_characterization": {"propext", "Quot.sound"},
+    "thm06_hilbert_oscillation_ceiling_and_nonexpansiveness": {"propext", "Quot.sound"},
+    "thm07_ell_p_superadditivity_and_hadamard_collatz_wielandt": {"propext", "Classical.choice", "Quot.sound"},
+    "thm08_diagonal_similarity_row_sum_and_cycle_lower_bound": {"propext", "Classical.choice", "Quot.sound"},
+    "thm09_tight_subgraph_trace_identity_and_off_cycle_counterexample": {"propext", "Classical.choice", "Quot.sound"},
+    "thm10_newton_identities_equal_traces_equal_charpoly": {"propext", "Classical.choice", "Quot.sound"},
+    "thm11_exact_maslov_dequantization_sandwich": {"propext", "Classical.choice", "Quot.sound"},
+    "thm12_perturbation_envelopes_and_lipschitz_stability": {"propext", "Quot.sound"},
+    "thm13_directional_perturbation_noncritical_isolation_threshold": {"propext", "Quot.sound"},
+    "thm14_single_edge_kleene_threshold_and_plateau_invariance": {"propext", "Quot.sound"},
+    "thm15_critical_edge_zero_threshold_and_noncritical_strict_positivity": {"propext", "Quot.sound"},
+    "thm16_assignment_cycle_universal_upper_bound": {"propext", "Quot.sound"},
+    "thm17_assignment_cycle_equality_iff_critical_cover": {"propext", "Classical.choice", "Quot.sound"},
+    "thm18_tropical_power_growth_and_periodic_critical_attainment": {"propext", "Quot.sound"},
+    "thm19_hilbert_kleene_column_identity_and_reducible_obstruction": {"propext", "Quot.sound"},
+    "thm20_concrete_nonvacuity_witness_atlas": {"propext", "Classical.choice", "Quot.sound"},
 }
 
 FORBIDDEN_AXIOMS = {"sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}
@@ -122,16 +128,16 @@ def test_suite_1_live_lean_and_axiom_audit() -> None:
 
     assert set(parsed.keys()) == set(EXPECTED_THEOREMS), f"Theorem set mismatch: {set(parsed.keys()) ^ set(EXPECTED_THEOREMS)}"
     for thm, axs in parsed.items():
-        assert axs.issubset({"propext", "Classical.choice", "Quot.sound"}), f"Unexpected axiom in {thm}: {axs}"
-        if thm in CONSTRUCTIVE_THEOREMS:
-            assert "Classical.choice" not in axs, f"Constructive theorem {thm} unexpectedly used Classical.choice: {axs}"
+        assert axs == EXPECTED_EXACT_AXIOMS[thm], (
+            f"Exact axiom set mismatch for {thm}: got {sorted(axs)}, expected {sorted(EXPECTED_EXACT_AXIOMS[thm])}"
+        )
 
 
 # ---------------------------------------------------------------------------
-# Suite 2: Hardened AST Zero-Float Audit & 9 Synthetic AST Forgeries
+# Suite 2: Hardened AST Zero-Float Audit & 10 Synthetic AST Forgeries
 # ---------------------------------------------------------------------------
 
-def test_suite_2_ast_self_audit_and_9_synthetic_forgeries() -> None:
+def test_suite_2_ast_self_audit_and_10_synthetic_forgeries() -> None:
     verifier_src = (REPO_ROOT / "scripts" / "verify_tropical_v2.py").read_text(encoding="utf-8")
     res = ast_audit_source(verifier_src, filename="verify_tropical_v2.py")
     assert res["passed"] is True, f"Self AST audit failed: {res['violations']}"
@@ -142,13 +148,14 @@ def test_suite_2_ast_self_audit_and_9_synthetic_forgeries() -> None:
         ("complex_literal", "x = 1j\n"),
         ("float_call", "x = float('1')\n"),
         ("true_division", "x = 1 / 2\n"),
+        ("aug_true_division", "x = 4\nx /= 2\n"),
         ("nonconst_pow", "def f(k): return 2 ** k\n"),
         ("negative_pow", "x = 2 ** -1\n"),
         ("negative_pow_call", "x = pow(2, -1)\n"),
         ("banned_import", "import numpy as np\n"),
         ("dynamic_eval", "x = eval('1 + 1')\n"),
     ]
-    assert len(forgeries) == 9
+    assert len(forgeries) == 10
     for name, bad_code in forgeries:
         rep = ast_audit_source(bad_code, filename=f"forgery_{name}.py")
         assert rep["passed"] is False and rep["violation_count"] >= 1, f"AST forgery {name} was NOT caught!"
@@ -299,3 +306,7 @@ def test_suite_6_threshold_directional_and_assignment_forgeries() -> None:
     # Directional derivative residual on M6_A is EXACTLY 0
     assert rep_A["dir_deriv_info"]["exact_residual"] == "0"
     assert rep_B["dir_deriv_info"]["exact_residual"] == "0"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main(["-v", __file__]))
